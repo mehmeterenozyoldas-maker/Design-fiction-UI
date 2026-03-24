@@ -1,21 +1,22 @@
 export enum ViewMode {
-  RAW = 'RAW_BAND_10',
-  RGB = 'RGB_COMPOSITE',
-  PCA = 'PCA_TRANSFORM',
-  EDGE = 'EDGE_DETECTION',
-  OBJECT = 'OBJECT_ANALYSIS'
+  SURVEILLANCE = 'SURVEILLANCE_FEED',
+  BIOMETRIC = 'BIOMETRIC_SCAN',
+  TIMELINE = 'EVENT_TIMELINE',
+  FORENSIC = 'SCENE_FORENSICS',
+  NETWORK = 'SUSPECT_NETWORK'
 }
 
-export interface SatelliteMetadata {
-  id: string;
+export interface InvestigationMetadata {
+  caseId: string;
   timestamp: string;
-  coordinates: {
+  location: {
     lat: number;
     lng: number;
+    address: string;
   };
-  cloudCover: number;
-  sunElevation: number;
-  resolution: string;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+  officerInCharge: string;
+  status: string;
 }
 
 export interface Detection {
@@ -25,6 +26,7 @@ export interface Detection {
   r: number;
   confidence: number;
   type: string;
+  label?: string;
 }
 
 export interface LogEntry {

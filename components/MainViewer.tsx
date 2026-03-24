@@ -10,104 +10,102 @@ interface MainViewerProps {
 export const MainViewer: React.FC<MainViewerProps> = ({ mode, detections, scanning }) => {
   const [loading, setLoading] = useState(false);
   
-  // Effect to simulate loading glitch when mode changes
+  // Effect to simulate loading when mode changes
   useEffect(() => {
     setLoading(true);
     const timer = setTimeout(() => setLoading(false), 600);
     return () => clearTimeout(timer);
   }, [mode]);
 
-  // Determine CSS filters based on mode to simulate different bands/processing
+  // Determine CSS filters based on mode
   const getFilterStyle = () => {
     switch (mode) {
-      case ViewMode.RAW:
-        return 'grayscale(100%) contrast(120%) brightness(0.8)'; // Band 10 approximation
-      case ViewMode.RGB:
-        return 'saturate(110%) contrast(110%)'; // Normal RGB
-      case ViewMode.PCA:
-        return 'hue-rotate(180deg) contrast(150%) saturate(150%)'; // False color PCA look
-      case ViewMode.EDGE:
-        return 'invert(100%) grayscale(100%) contrast(300%)'; // High contrast for edges
-      case ViewMode.OBJECT:
-        return 'sepia(100%) hue-rotate(-50deg) saturate(200%) contrast(120%)'; // Orange/Infrared look
+      case ViewMode.SURVEILLANCE:
+        return 'contrast(105%) brightness(1.05)'; 
+      case ViewMode.BIOMETRIC:
+        return 'grayscale(80%) contrast(120%) brightness(0.9)';
+      case ViewMode.TIMELINE:
+        return 'sepia(30%) hue-rotate(180deg) contrast(110%)'; 
+      case ViewMode.FORENSIC:
+        return 'invert(10%) grayscale(50%) contrast(150%) hue-rotate(200deg)'; 
+      case ViewMode.NETWORK:
+        return 'blur(2px) brightness(0.7)'; 
       default:
         return 'none';
     }
   };
 
   return (
-    <div className="relative w-full h-full bg-black overflow-hidden group border border-slate-800 rounded-sm">
+    <div className="relative w-full h-full bg-nordic-bg overflow-hidden group">
       
       {/* Grid Overlay */}
-      <div className="absolute inset-0 z-10 grid-bg opacity-30 pointer-events-none"></div>
+      <div className="absolute inset-0 z-10 grid-bg opacity-50 pointer-events-none"></div>
 
       {/* Crosshairs */}
       <div className="absolute inset-0 z-20 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 w-full h-[1px] bg-cyan-900/50 -translate-x-1/2"></div>
-        <div className="absolute top-1/2 left-1/2 h-full w-[1px] bg-cyan-900/50 -translate-y-1/2"></div>
-        <div className="absolute top-1/2 left-1/2 w-20 h-20 border border-neon-blue/30 -translate-x-1/2 -translate-y-1/2"></div>
-        <div className="absolute top-4 left-4 w-4 h-4 border-t border-l border-neon-blue"></div>
-        <div className="absolute top-4 right-4 w-4 h-4 border-t border-r border-neon-blue"></div>
-        <div className="absolute bottom-4 left-4 w-4 h-4 border-b border-l border-neon-blue"></div>
-        <div className="absolute bottom-4 right-4 w-4 h-4 border-b border-r border-neon-blue"></div>
+        <div className="absolute top-1/2 left-1/2 w-full h-[1px] bg-nordic-blue/20 -translate-x-1/2"></div>
+        <div className="absolute top-1/2 left-1/2 h-full w-[1px] bg-nordic-blue/20 -translate-y-1/2"></div>
+        <div className="absolute top-1/2 left-1/2 w-32 h-32 border border-nordic-blue/20 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+        <div className="absolute top-1/2 left-1/2 w-2 h-2 bg-nordic-blue rounded-full -translate-x-1/2 -translate-y-1/2"></div>
       </div>
 
-      {/* The "Satellite" Image */}
-      {/* Using a specific high-res industrial/aerial like image from picsum or similar placeholder service */}
+      {/* The "Surveillance" Image */}
       <div className={`w-full h-full transition-all duration-700 ease-in-out ${loading ? 'opacity-50 scale-105 blur-sm' : 'opacity-100 scale-100'}`}>
          <img 
-          src="https://picsum.photos/seed/wyvern001/1200/800" 
-          alt="Satellite Feed" 
+          src="https://picsum.photos/seed/oslo2040/1200/800" 
+          alt="Surveillance Feed" 
           className="w-full h-full object-cover"
           style={{ filter: getFilterStyle() }}
+          referrerPolicy="no-referrer"
         />
-        {/* Edge detection overlay simulation (only visible in EDGE mode) */}
-        {mode === ViewMode.EDGE && (
-          <div className="absolute inset-0 bg-blend-difference mix-blend-exclusion opacity-50 pointer-events-none" 
-               style={{ backgroundImage: 'url(https://picsum.photos/seed/wyvern001/1200/800)', filter: 'invert(1) blur(1px)' }}>
-          </div>
-        )}
       </div>
 
       {/* Scanning Bar */}
       {scanning && (
         <div className="absolute inset-0 z-30 pointer-events-none overflow-hidden">
-          <div className="w-full h-1 bg-neon-blue shadow-[0_0_15px_#00f3ff] absolute top-0 animate-[scan_2s_linear_infinite] opacity-50"></div>
+          <div className="w-full h-24 bg-gradient-to-b from-transparent via-nordic-blue/20 to-transparent absolute top-0 animate-[scan_2s_linear_infinite]"></div>
+          <div className="w-full h-px bg-nordic-blue absolute top-12 animate-[scan_2s_linear_infinite] shadow-[0_0_10px_#0284c7]"></div>
         </div>
       )}
 
       {/* Detections Overlay */}
       <svg className="absolute inset-0 z-30 w-full h-full pointer-events-none">
         {detections.map((d) => (
-          <g key={d.id} className="animate-pulse-fast">
-            <circle 
-              cx={`${d.x}%`} 
-              cy={`${d.y}%`} 
-              r={d.r} 
-              fill="rgba(255, 170, 0, 0.15)" 
-              stroke="#ffaa00" 
-              strokeWidth="1.5"
+          <g key={d.id} className="animate-pulse-slow">
+            <rect 
+              x={`${d.x - d.r/2}%`} 
+              y={`${d.y - d.r}%`} 
+              width={`${d.r}%`} 
+              height={`${d.r * 2}%`} 
+              fill="rgba(239, 68, 68, 0.1)" 
+              stroke={d.label?.includes('MATCH') ? '#ef4444' : '#0284c7'} 
+              strokeWidth="2"
+              rx="4"
             />
-            <text x={`${d.x}%`} y={`${d.y + 10}%`} fill="#ffaa00" fontSize="10" fontFamily="monospace" textAnchor="middle">
-              CONF: {(d.confidence * 100).toFixed(0)}%
+            <rect 
+              x={`${d.x - d.r/2}%`} 
+              y={`${d.y - d.r - 8}%`} 
+              width={`${d.label ? d.label.length * 0.8 : 10}%`} 
+              height="6%" 
+              fill={d.label?.includes('MATCH') ? '#ef4444' : '#0284c7'} 
+              rx="2"
+            />
+            <text x={`${d.x - d.r/2 + 1}%`} y={`${d.y - d.r - 4}%`} fill="#ffffff" fontSize="12" fontFamily="sans-serif" fontWeight="bold">
+              {d.label || 'UNKNOWN'} ({(d.confidence * 100).toFixed(0)}%)
             </text>
-             {/* Crosshair on target */}
-             <line x1={`${d.x - 2}%`} y1={`${d.y}%`} x2={`${d.x + 2}%`} y2={`${d.y}%`} stroke="#ffaa00" strokeWidth="1" />
-             <line x1={`${d.x}%`} y1={`${d.y - 2}%`} x2={`${d.x}%`} y2={`${d.y + 2}%`} stroke="#ffaa00" strokeWidth="1" />
           </g>
         ))}
       </svg>
 
       {/* HUD Info */}
-      <div className="absolute bottom-8 left-8 z-40 font-mono text-xs text-neon-blue space-y-1">
-        <div className="bg-black/50 px-2 py-1 border-l-2 border-neon-blue">
+      <div className="absolute bottom-6 left-6 z-40 font-mono text-xs text-nordic-darkblue space-y-2">
+        <div className="bg-white/80 backdrop-blur-md px-3 py-1.5 rounded border border-nordic-border shadow-sm flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-nordic-blue"></span>
           MODE: {mode}
         </div>
-        <div className="bg-black/50 px-2 py-1 border-l-2 border-neon-blue">
+        <div className="bg-white/80 backdrop-blur-md px-3 py-1.5 rounded border border-nordic-border shadow-sm flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-nordic-muted"></span>
           ZOOM: 1.0x
-        </div>
-        <div className="bg-black/50 px-2 py-1 border-l-2 border-neon-blue">
-          FILTER: {loading ? 'CALIBRATING...' : 'ACTIVE'}
         </div>
       </div>
     </div>
